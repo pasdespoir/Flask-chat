@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Простой чат с комнатами</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #0f172a;
+        --panel: #020617;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.15);
+        --text: #e5e7eb;
+        --text-muted: #9ca3af;
+        --danger: #f97373;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #1d283a 0, #020617 45%, #000 100%);
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 960px;
+        background: linear-gradient(to bottom right, #020617, #020617dd);
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        box-shadow:
+          0 18px 45px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(15, 23, 42, 0.7);
+        display: grid;
+        grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+        position: relative;
+        overflow: hidden;
+      }
+
+      @media (max-width: 900px) {
+        body {
+          padding: 16px;
+        }
+        .card {
+          grid-template-columns: minmax(0, 1fr);
+          max-height: 100vh;
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+        }
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 8px;
+          align-items: stretch;
+        }
+        .card {
+          border-radius: 0;
+          box-shadow: none;
+          max-width: 100%;
+        }
+        .sidebar {
+          padding: 14px 14px 12px;
+        }
+        .main {
+          padding: 14px 14px 10px;
+        }
+        .logo-text-main {
+          font-size: 13px;
+        }
+        .sidebar h2 {
+          font-size: 16px;
+        }
+        .sidebar p {
+          font-size: 12px;
+        }
+        .helper-row {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+        .messages-wrapper {
+          margin-top: 4px;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .logo-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .badge-pill {
+          align-self: flex-start;
+        }
+        .hint-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .banner {
+          display: none;
+        }
+      }
+
+      .sidebar {
+        padding: 18px 18px 16px;
+        border-right: 1px solid rgba(148, 163, 184, 0.35);
+        background: radial-gradient(circle at top left, #0b1120, #020617);
+      }
+
+      .logo-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+        gap: 8px;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 10px;
+        background: radial-gradient(circle at 20% 0, #e0f2fe, #0ea5e9);
+        box-shadow:
+          0 0 0 1px rgba(15, 23, 42, 0.7),
+          0 12px 25px rgba(56, 189, 248, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 15px;
+      }
+
+      .logo-text-main {
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        font-size: 14px;
+      }
+
+      .logo-text-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .badge-pill {
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        background: radial-gradient(circle at top, #0b1120, #0b1120f0);
+        color: #e0f2fe;
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.18);
+      }
+
+      .sidebar h2 {
+        margin: 4px 0 3px;
+        font-size: 18px;
+        letter-spacing: 0.01em;
+      }
+
+      .sidebar p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .form-section {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 7px 9px;
+        border-radius: 9px;
+        border: 1px solid rgba(148, 163, 184, 0.55);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      input[type="text"]:focus {
+        border-color: rgba(56, 189, 248, 0.9);
+        box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.7);
+        background: rgba(15, 23, 42, 0.98);
+      }
+
+      .btn {
+        border: none;
+        cursor: pointer;
+        padding: 7px 10px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease,
+          background 0.12s ease,
+          opacity 0.12s ease;
+      }
+
+      .btn-primary {
+        background: linear-gradient(to right, #38bdf8, #0ea5e9);
+        color: #0b1120;
+        box-shadow:
+          0 12px 22px rgba(56, 189, 248, 0.4),
+          0 0 0 1px rgba(8, 47, 73, 0.6);
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow:
+          0 16px 26px rgba(56, 189, 248, 0.5),
+          0 0 0 1px rgba(8, 47, 73, 0.8);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+        box-shadow:
+          0 6px 16px rgba(56, 189, 248, 0.35),
+          0 0 0 1px rgba(8, 47, 73, 0.9);
+      }
+
+      .btn-secondary {
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text);
+        border: 1px solid rgba(148, 163, 184, 0.7);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(15, 23, 42, 1);
+        transform: translateY(-1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .hint-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 4px;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .chip {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px dashed rgba(148, 163, 184, 0.8);
+      }
+
+      .link-muted {
+        text-decoration: none;
+        color: var(--accent);
+      }
+
+      .link-muted:hover {
+        text-decoration: underline;
+      }
+
+      .sidebar-footer {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(30, 64, 175, 0.6);
+        display: grid;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .dot-separator {
+        opacity: 0.6;
+      }
+
+      .main {
+        padding: 18px 18px 14px;
+        display: flex;
+        flex-direction: column;
+        min-height: 260px;
+        position: relative;
+        background: radial-gradient(circle at top right, #0f172a, #020617);
+      }
+
+      .main-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        gap: 8px;
+      }
+
+      .room-title {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .room-name {
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .room-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .status-pill {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: rgba(22, 163, 74, 0.13);
+        border: 1px solid rgba(34, 197, 94, 0.7);
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: #bbf7d0;
+      }
+
+      .status-pill.offline {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(248, 113, 113, 0.8);
+        color: #fecaca;
+      }
+
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
+      }
+
+      .messages-wrapper {
+        flex: 1;
+        margin: 6px 0 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(30, 64, 175, 0.7);
+        background:
+          radial-gradient(circle at top left, rgba(30, 64, 175, 0.4), transparent 60%),
+          rgba(15, 23, 42, 0.95);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .messages {
+        flex: 1;
+        padding: 10px 12px 10px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(148, 163, 184, 0.7) transparent;
+        font-size: 13px;
+      }
+
+      .messages::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .messages::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .messages::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.7);
+        border-radius: 999px;
+      }
+
+      .msg {
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 80%;
+      }
+
+      .msg.mine {
+        margin-left: auto;
+        align-items: flex-end;
+      }
+
+      .msg-meta {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+
+      .msg-bubble {
+        padding: 7px 9px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        word-break: break-word;
+      }
+
+      .msg.mine .msg-bubble {
+        background: linear-gradient(to right, #0ea5e9, #22c55e);
+        color: #022c22;
+        border-color: rgba(45, 212, 191, 0.85);
+      }
+
+      .msg.system {
+        align-items: center;
+        margin: 4px 0 6px;
+        max-width: 100%;
+      }
+
+      .msg.system .msg-bubble {
+        background: rgba(17, 24, 39, 0.9);
+        border-style: dashed;
+        border-color: rgba(148, 163, 184, 0.8);
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 8px 9px;
+        background: linear-gradient(to right, rgba(15, 23, 42, 0.97), rgba(15, 23, 42, 0.98));
+        border-top: 1px solid rgba(30, 64, 175, 0.8);
+      }
+
+      .input-row input[type="text"] {
+        font-size: 13px;
+      }
+
+      .helper-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .helper-row span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .kbd {
+        padding: 1px 4px;
+        border-radius: 4px;
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        font-size: 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .banner {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(56, 189, 248, 0.7);
+        background: rgba(15, 23, 42, 0.92);
+        font-size: 11px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+      }
+
+      .dot-blue {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #38bdf8;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25);
+      }
+
+      .error-text {
+        color: var(--danger);
+        font-size: 11px;
+        margin-top: 4px;
+        min-height: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <aside class="sidebar">
+        <div class="logo-row">
+          <div class="logo">
+            <div class="logo-mark">C</div>
+            <div>
+              <div class="logo-text-main">Realtime Chat</div>
+              <div class="logo-text-sub">Flask + Socket.IO · учебный</div>
+            </div>
+          </div>
+          <div class="badge-pill">
+            <span class="pill-dot"></span>
+            live demo
+          </div>
+        </div>
+
+        <h2>Параметры сессии</h2>
+        <p>Вы вошли как <strong>{{ username }}</strong>. Осталось выбрать комнату.</p>
+
+        <div class="form-section">
+          <div>
+            <label for="room">Комната</label>
+            <input id="room" type="text" placeholder="Например: main или python" />
+            <div class="hint-row">
+              <span class="chip">Комнаты создаются автоматически по имени</span>
+              <a class="link-muted" href="#" id="fill-demo-link">demo</a>
+            </div>
+          </div>
+
+          <button id="connect-btn" class="btn btn-primary">
+            <span id="connect-btn-label">Подключиться к комнате</span>
+          </button>
+
+          <div class="error-text" id="form-error"></div>
+
+          <div class="sidebar-footer">
+            <div>
+              <strong>Как протестировать</strong> —
+              откройте этот же URL во второй вкладке браузера.
+            </div>
+            <div>
+              <span class="dot-separator">•</span>
+              WebSocket через Flask‑SocketIO
+              <span class="dot-separator">•</span>
+              Поддержка нескольких комнат
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+       
+
+        <div class="main-header">
+          <div class="room-title">
+            <div class="room-name" id="room-title">Не подключено</div>
+            <div class="room-sub" id="room-subtitle">
+              Сначала выберите комнату слева и нажмите «Подключиться».
+            </div>
+          </div>
+          <button id="leave-btn" class="btn btn-secondary" disabled>Выйти</button>
+        </div>
+
+        <div class="messages-wrapper">
+          <div id="messages" class="messages"></div>
+          <div class="input-row">
+            <input
+              id="message-input"
+              type="text"
+              placeholder="Напишите сообщение..."
+              disabled
+            />
+            <button id="send-btn" class="btn btn-primary" disabled>Отправить</button>
+          </div>
+        </div>
+
+        <div class="helper-row">
+          <span><span class="kbd">Enter</span> — отправить сообщение</span>
+          <span>Откройте страницу во второй вкладке, чтобы имитировать второго клиента.</span>
+        </div>
+      </main>
+    </div>
+
+    <!-- Подключаем socket.io без SRI, чтобы браузер не блокировал скрипт -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+      const socket = io();
+
+      const initialUsername = "{{ username }}";
+      const roomInput = document.getElementById("room");
+      const connectBtn = document.getElementById("connect-btn");
+      const connectBtnLabel = document.getElementById("connect-btn-label");
+      const leaveBtn = document.getElementById("leave-btn");
+      const formError = document.getElementById("form-error");
+      const roomTitle = document.getElementById("room-title");
+      const roomSubtitle = document.getElementById("room-subtitle");
+      const messagesEl = document.getElementById("messages");
+      const messageInput = document.getElementById("message-input");
+      const sendBtn = document.getElementById("send-btn");
+      const fillDemoLink = document.getElementById("fill-demo-link");
+
+      let connected = false;
+      let currentUsername = initialUsername || "";
+      let currentRoom = "";
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function appendSystemMessage(text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "msg system";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        wrapper.appendChild(bubble);
+        messagesEl.appendChild(wrapper);
+        scrollToBottom();
+      }
+
+      function appendUserMessage(username, message, isMine) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "msg" + (isMine ? " mine" : "");
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const now = new Date();
+        const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        meta.textContent = username + " · " + time;
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = message;
+
+        wrapper.appendChild(meta);
+        wrapper.appendChild(bubble);
+
+        messagesEl.appendChild(wrapper);
+        scrollToBottom();
+      }
+
+      function setConnectedState(isConnected) {
+        connected = isConnected;
+        if (isConnected) {
+          connectBtn.disabled = true;
+          connectBtnLabel.textContent = "Подключено";
+          leaveBtn.disabled = false;
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+          roomInput.disabled = true;
+          formError.textContent = "";
+          roomTitle.textContent = "Комната: " + currentRoom;
+          roomSubtitle.textContent = "Вы вошли как " + currentUsername + ".";
+        } else {
+          connectBtn.disabled = false;
+          connectBtnLabel.textContent = "Подключиться к комнате";
+          leaveBtn.disabled = true;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+          roomInput.disabled = false;
+          roomTitle.textContent = "Не подключено";
+          roomSubtitle.textContent =
+            "Сначала выберите комнату слева и нажмите «Подключиться».";
+        }
+      }
+
+      connectBtn.addEventListener("click", () => {
+        const room = roomInput.value.trim();
+
+        if (!currentUsername || !room) {
+          formError.textContent = "Комната обязательна.";
+          return;
+        }
+
+        formError.textContent = "";
+        currentRoom = room;
+
+        messagesEl.innerHTML = "";
+        appendSystemMessage(`Подключаемся к комнате "${room}" как ${currentUsername}...`);
+        socket.emit("join", { username: currentUsername, room });
+        setConnectedState(true);
+      });
+
+      leaveBtn.addEventListener("click", () => {
+        if (!connected) return;
+        socket.emit("leave", { username: currentUsername, room: currentRoom });
+        setConnectedState(false);
+        appendSystemMessage("Вы покинули комнату.");
+      });
+
+      sendBtn.addEventListener("click", () => {
+        if (!connected) return;
+        const message = messageInput.value.trim();
+        if (!message) return;
+        socket.emit("send_message", {
+          username: currentUsername,
+          room: currentRoom,
+          message,
+        });
+        appendUserMessage(currentUsername, message, true);
+        messageInput.value = "";
+        messageInput.focus();
+      });
+
+      messageInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendBtn.click();
+        }
+      });
+
+      socket.on("system_message", (data) => {
+        if (!data || !data.message) return;
+        appendSystemMessage(data.message);
+      });
+
+      socket.on("new_message", (data) => {
+        if (!data || !data.message || !data.username) return;
+        const isMine = data.username === currentUsername;
+        if (isMine) return;
+        appendUserMessage(data.username, data.message, false);
+      });
+
+      socket.on("connect_error", () => {
+        appendSystemMessage("Ошибка подключения к WebSocket. Проверьте, что сервер запущен.");
+      });
+
+      fillDemoLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        usernameInput.value = "alice";
+        roomInput.value = "demo";
+      });
+
+      window.addEventListener("beforeunload", () => {
+        if (connected) {
+          socket.emit("leave", { username: currentUsername, room: currentRoom });
+        }
+      });
+    </script>
+  </body>
+  </html>
+

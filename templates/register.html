@@ -1,0 +1,32 @@
+{% extends "auth_base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<h1>Регистрация</h1>
+<p class="subtitle">Создайте аккаунт, чтобы использовать чат.</p>
+
+<form method="post">
+  <div>
+    <label for="username">Имя пользователя</label>
+    <input id="username" name="username" type="text" required />
+  </div>
+  <div>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" required />
+  </div>
+  <div>
+    <label for="password2">Подтверждение пароля</label>
+    <input id="password2" name="password2" type="password" required />
+  </div>
+  <button class="btn-primary" type="submit">Зарегистрироваться</button>
+</form>
+
+<div class="error">{{ error }}</div>
+
+<div class="footer">
+  <span>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></span>
+  <span><a href="{{ url_for('index') }}">К чату</a> (после входа)</span>
+</div>
+{% endblock %}
+
